@@ -1,22 +1,33 @@
 #!/bin/bash
 # sync.sh — pull (and optionally push) the config repos that follow DD between machines.
 #
-# Written 2026-09-11. Two machines now push to the same three repos, so "did I pull?" became
+# Written 2026-09-11. Two machines began sharing config repos, so "did I pull?" became
 # a real question with a silent wrong answer: on 2026-09-11 a `git pull` on the laptop printed
 # `Aborting` because of one uncommitted line, DD read the "Updating" text ABOVE it, and ran two
 # more commands against the old code before noticing. A pull that does nothing must be loud.
 #
 # Usage:
-#   sync            # pull all three, report per-repo, exit non-zero if any needs attention
+#   sync            # pull up to four repos, report per-repo, exit non-zero if any needs attention
 #   sync --push     # also push anything committed-but-unpushed
 #   sync --auto     # unattended: commit, pull, push. Run hourly by com.dvddgn.auto-sync
 #
-# Runs on either Mac. Same paths on both.
+# Runs on either Mac. Skips the claw workspace quietly if its path is absent.
 
 set -uo pipefail
-REPOS=("$HOME/.claude" "$HOME/code/dvddgn/agent-skills" "$HOME/code/dvddgn/dotfiles")
+CLAW_WORKSPACE="$HOME/.openclaw/workspace"
+REPOS=("$HOME/.claude" "$HOME/code/dvddgn/agent-skills")
+[[ -e "$CLAW_WORKSPACE" ]] && REPOS+=("$CLAW_WORKSPACE")
+REPOS+=("$HOME/code/dvddgn/dotfiles")
 PUSH=0
 [[ "${1:-}" == "--push" ]] && PUSH=1
+
+repo_name() {
+  case "$1" in
+    "$HOME/.claude") echo "~/.claude" ;;
+    "$CLAW_WORKSPACE") echo "claw-workspace" ;;
+    *) basename "$1" ;;
+  esac
+}
 
 # ---- --auto ---------------------------------------------------------------------------------
 # Added 2026-10-29. Before this, the home Mac's cron job (~/.openclaw/workspace/scripts/
@@ -25,10 +36,10 @@ PUSH=0
 # by uncommitted files in synced/ that something rewrites on each machine. --auto replaces that
 # job on both Macs.
 #
-#   ~/.claude, agent-skills : commit everything, pull --rebase, push. Every change there is meant
-#                             to be kept (memory, settings, generated synced/ skills).
-#   dotfiles                : pull only. It is hand-written code, so it is never auto-committed;
-#                             an uncommitted edit there is a pull skipped, not a commit made.
+#   ~/.claude, agent-skills, ~/.openclaw/workspace:
+#     Commit changes, pull --rebase, and push. Includes settings, generated skills and drafts.
+#   dotfiles:
+#     Pull only. Leave uncommitted edits for a manual commit.
 #
 # A conflict is never resolved here: the rebase is aborted, the repo is left exactly as it was,
 # and the failure is recorded. Two machines editing the same file needs a person (on 2026-10-29
@@ -104,7 +115,7 @@ auto_sync() {
   fi
 
   for r in "${REPOS[@]}"; do
-    name=$(basename "$r"); [[ "$name" == ".claude" ]] && name="~/.claude"
+    name=$(repo_name "$r")
     if ! git -C "$r" rev-parse --git-dir >/dev/null 2>&1; then
       failures+=("$name: not a git repo"); continue
     fi
@@ -171,8 +182,7 @@ if [[ "${1:-}" == "--auto" ]]; then auto_sync; exit $?; fi
 fail=0
 printf '%-18s %s\n' "REPO" "RESULT"
 for r in "${REPOS[@]}"; do
-  name=$(basename "$r")
-  [[ "$name" == ".claude" ]] && name="~/.claude"
+  name=$(repo_name "$r")
   if ! git -C "$r" rev-parse --git-dir >/dev/null 2>&1; then
     printf '  %-16s %s\n' "$name" "not a git repo - skipped"; continue
   fi
