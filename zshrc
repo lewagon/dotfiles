@@ -11,6 +11,11 @@ ZSH_THEME="robbyrussell"
 # Base plugins
 plugins=(git gitfast last-working-dir common-aliases history-substring-search ssh-agent)
 
+# Load SSH keys with the passphrase stored in the macOS keychain, so the ssh-agent plugin
+# never stops at "Enter passphrase" in a shell with nobody to answer it - such as the
+# Remote Control server's login shell after a reboot (dotfiles bin/ensure-rc-server.sh).
+zstyle :omz:plugins:ssh-agent ssh-add-args --apple-use-keychain
+
 # Add zsh-syntax-highlighting if it exists
 if [[ -d "${ZSH}/custom/plugins/zsh-syntax-highlighting" ]] || [[ -d "${ZSH}/plugins/zsh-syntax-highlighting" ]]; then
     plugins+=(zsh-syntax-highlighting)
