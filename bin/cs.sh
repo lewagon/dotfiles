@@ -399,8 +399,8 @@ write_servers() {
   # Slots reserve their port in a <worktree>.port file; the clones and the shared
   # services have fixed ones (services.sh owns that table). Together these turn a
   # bare port number into "who is this".
-  local portmap="3000=aih;3006=m1;3007=m2;"
-  portmap+="3008=m3;3009=m4;3010=m5;3011=hre;3036=vite;5432=postgres;6379=redis;" 
+  local portmap="3000=aih;3006=m1;"
+  portmap+="3011=hre;3036=vite;5432=postgres;6379=redis;" 
   local f
   for f in "$HOME"/code/dvddgn/aih-wt-*.port; do
     [[ -f "$f" ]] || continue
@@ -667,13 +667,13 @@ cmd_iterm_restore() {
     # Stray sess-HHMMSS-style sessions from a VS Code restart, not a real work
     # slot - see the tmux skill's cleanup section. Never worth a tab.
     [[ "$sess" =~ ^m1-[0-9]{6}$ ]] && continue
-    # m1-m5 (the manual clones) are optional tabs, not
+    # m1 (the manual clone) is an optional tab, not
     # standing clutter - DD isn't using them day to day (2026-08-31). The
     # sessions themselves still exist (ensure_core_sessions keeps them
     # available for the loop / a quick reattach); they just don't earn an
     # always-open tab any more. Open one on demand with `cs tab <name>`
-    # (e.g. `cs tab m3`) exactly when you actually need it.
-    [[ "$sess" =~ ^(m[1-5])$ ]] && continue
+    # (e.g. `cs tab m1`) exactly when you actually need it.
+    [[ "$sess" == m1 ]] && continue
     if [[ "$sess" == "claw" || "$sess" == ops-* || "$sess" == prj-* ]]; then
       win_id=$personal_win; personal_n=$((personal_n + 1)); n=$personal_n
     else

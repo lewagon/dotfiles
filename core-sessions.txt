@@ -13,7 +13,7 @@
 # `cs iterm`'s self-heal read this same file, so one entry covers both.
 # Directory is relative to ~/code/dvddgn/ unless it starts with ~ or /.
 
-# The clones (m1-m5) deliberately carry NO service windows. Every window
+# The manual clone (m1; m2-m5 were deleted 2026-12-14) deliberately carries NO service windows. Every window
 # costs the tmux server a file descriptor against a soft `maxfiles` of 256, and
 # rebuilding all of these at the full rails,sidekiq,vite layout is ~30 windows
 # nobody is using: cs.sh's own comment notes these sessions aren't day-to-day and
@@ -23,10 +23,6 @@
 # on 2026-09-07 a full rebuild reached 241 windows and wedged the server.
 aih  | advice-innovation-hub          | rails,sidekiq,vite
 m1   | advice-innovation-hub-m1       |
-m2   | advice-innovation-hub-m2       |
-m3   | advice-innovation-hub-m3       |
-m4   | advice-innovation-hub-m4       |
-m5   | advice-innovation-hub-m5       |
 ws   | workspace-app                  | health:./ai-builder/scripts/health-check.sh,localhost
 hre  | horizons-real-estate           | rails,css
 claw | ~/.openclaw/workspace          |

@@ -132,7 +132,7 @@ alias gk="grok --permission-mode bypassPermissions" # Grok Build
 
 # Start tmux sessions + open VS Code (per repo)
 # up m1                → start m1 session + open VS Code
-# up m1 m2 ws          → multiple
+# up m1 ws             → multiple
 # up m1 --no-code      → tmux only, no VS Code
 alias up="~/code/dvddgn/startup.sh"
 
@@ -219,7 +219,7 @@ vs() {
   local base="$HOME/code/dvddgn"
   case "$1" in
     aih)  code "$base/advice-innovation-hub/aih.code-workspace" ;;
-    m[1-5]) code "$base/advice-innovation-hub-${1}/${1}.code-workspace" ;;
+    m1) code "$base/advice-innovation-hub-m1/m1.code-workspace" ;;
     ws)   code "$base/workspace-app/ws.code-workspace" ;;
     claw) code "$HOME/.openclaw/workspace/claw.code-workspace" ;;
     sdp)  code "$base/system-design-practice/system-design.code-workspace" ;;
@@ -235,7 +235,7 @@ vs() {
         *) echo "Multiple *.code-workspace files here, pick one: ${found[*]}" ;;
       esac
       ;;
-    *)    echo "Usage: vs <aih|m1-m5|ws|claw|sdp|.>" ;;
+    *)    echo "Usage: vs <aih|m1|ws|claw|sdp|.>" ;;
   esac
 }
 

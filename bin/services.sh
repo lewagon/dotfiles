@@ -6,7 +6,7 @@
 # stopped first (shared Supabase DB + shared vite port make concurrent runs
 # messy). Pass --keep-others to skip this. Stop never touches other sessions.
 
-STATIC_SESSIONS=(aih m1 m2 m3 m4 m5)
+STATIC_SESSIONS=(aih m1)
 # Worktree sessions (wt-<slug>) are created on demand, so discover them from tmux
 # rather than hardcoding. Without this, a server left running in a worktree would
 # survive the stop sweep and keep holding sidekiq's queue or vite's port.
@@ -42,7 +42,7 @@ AIH_BASE="$HOME/code/dvddgn"
 session_dir() {
   case "$1" in
     aih)    echo "$HOME/code/dvddgn/advice-innovation-hub" ;;
-    m[1-5]) echo "$HOME/code/dvddgn/advice-innovation-hub-${1}" ;;
+    m1) echo "$HOME/code/dvddgn/advice-innovation-hub-m1" ;;
     hre)    echo "$HOME/code/dvddgn/horizons-real-estate" ;;
     wt-*)   echo "$HOME/code/dvddgn/aih-wt-${1#wt-}" ;;
     *)      echo "" ;;
@@ -122,10 +122,6 @@ fi
 case "$SESSION" in
   aih) PORT=3000 ;;
   m1)  PORT=3006 ;;
-  m2)  PORT=3007 ;;
-  m3)  PORT=3008 ;;
-  m4)  PORT=3009 ;;
-  m5)  PORT=3010 ;;
   hre) PORT=3011 ;;
   wt-*) PORT=$(resolve_wt_port "$(session_dir "$SESSION")") ;;
   *)   PORT=3000 ;;
