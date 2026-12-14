@@ -144,7 +144,7 @@ dirty/clean, and PR state per slot, and never tears anything down itself.
 | `ops-` | standing work you return to week after week — these get a VS Code terminal profile |
 | `prj-` | a project with an end; still running, still reachable from `Ctrl-a s`, but not in the terminal dropdown |
 | `wt-` | a worktree slot — a branch with somewhere to live. Rebuilt by `wt restore`, not by `cs restore` |
-| clone shells | `aih`, `m1`–`m5`, `ws`, `hre`, `claw` — recreated by `up` |
+| clone shells | `aih`, `m1`, `ws`, `hre`, `claw` — recreated by `up` |
 
 ## After a reboot
 
