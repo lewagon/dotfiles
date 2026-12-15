@@ -25,6 +25,10 @@ SESSION="${RC_SERVER_SESSION:-rc-server}"
 DIR="${RC_SERVER_DIR:-$HOME/code/dvddgn/workspace-app}"
 NAME="${RC_SERVER_NAME:-home-mac}"
 SPAWN="${RC_SERVER_SPAWN:-same-dir}"
+# Claude in Chrome for the sessions the app starts. `claude rc` defaults it off, so app sessions
+# had no mcp__claude-in-chrome__* tools while terminal sessions did (DD, 15 Dec 2026). Set
+# RC_SERVER_CHROME=0 to start the server with --no-chrome instead.
+if [ "${RC_SERVER_CHROME:-1}" = "0" ]; then CHROME_FLAG="--no-chrome"; else CHROME_FLAG="--chrome"; fi
 
 stamp() { date '+%Y-%m-%d %H:%M:%S'; }
 
@@ -53,23 +57,34 @@ if tmux has-session -t "=$SESSION" 2>/dev/null; then
       # installed 2.1.322).
       running_bin=$(lsof -a -p "$p" -d txt -Fn 2>/dev/null | sed -n 's/^n//p' | grep '/claude/versions/' | head -1)
       current_bin=$(readlink "$HOME/.local/bin/claude" 2>/dev/null || true)
-      if [ -z "$running_bin" ] || [ -z "$current_bin" ] || [ "$running_bin" = "$current_bin" ]; then
-        exit 0
+      reason=""
+      if [ -n "$running_bin" ] && [ -n "$current_bin" ] && [ "$running_bin" != "$current_bin" ]; then
+        reason="server on $(basename "$running_bin"), installed $(basename "$current_bin")"
       fi
+      # Chrome-flag check: a server started before --chrome was added (or with the other
+      # setting) keeps giving new sessions the old setting until it restarts.
+      if ! ps -o command= -p "$p" 2>/dev/null | grep -qE "(^| )$CHROME_FLAG( |$)"; then
+        reason="${reason:+$reason; }server started without $CHROME_FLAG"
+      fi
+      [ -n "$reason" ] || exit 0
+      found_server=1
       # Sessions started from the app run as children of the server; killing it would kill them.
+      # So wait for the first check with no app session open (DD, 15 Dec 2026: wait until idle).
       active=$(pgrep -P "$p" 2>/dev/null | wc -l | tr -d ' ')
       if [ "$active" -gt 0 ]; then
-        if [ ! -e "$running_bin" ]; then
+        if [ -n "$running_bin" ] && [ ! -e "$running_bin" ]; then
           echo "$(stamp) WARNING: server runs deleted $running_bin - new sessions will fail; $active session(s) active, not restarting. Restart by hand: tmux kill-session -t rc-server"
+        else
+          echo "$(stamp) waiting: $reason; $active session(s) active - will restart once idle"
         fi
         exit 0
       fi
-      # Idle and out of date: restart now, before the old version is deleted.
-      echo "$(stamp) server on $(basename "$running_bin"), installed $(basename "$current_bin"), no active sessions - restarting"
+      # Idle and needs a restart: do it now (before an old version is deleted).
+      echo "$(stamp) $reason, no active sessions - restarting"
       break
     fi
   done
-  [ -n "${running_bin:-}" ] || echo "$(stamp) session $SESSION exists but no claude rc process under pane $pane_pid - restarting"
+  [ -n "${found_server:-}" ] || echo "$(stamp) session $SESSION exists but no claude rc process under pane $pane_pid - restarting"
   tmux kill-session -t "=$SESSION" 2>/dev/null || true
 fi
 
@@ -81,5 +96,5 @@ fi
 # Login + interactive zsh so the server, and every session it spawns, get DD's normal PATH
 # (rbenv shims, nvm node, ~/bin) - the same environment as a session started by hand.
 tmux new-session -d -s "$SESSION" -c "$DIR" \
-  "unset CLAUDE_CODE_OAUTH_TOKEN; exec zsh -ilc 'cd \"$DIR\" && exec claude rc --name \"$NAME\" --spawn $SPAWN'"
-echo "$(stamp) started $SESSION in $DIR (name=$NAME spawn=$SPAWN)"
+  "unset CLAUDE_CODE_OAUTH_TOKEN; exec zsh -ilc 'cd \"$DIR\" && exec claude rc --name \"$NAME\" --spawn $SPAWN $CHROME_FLAG'"
+echo "$(stamp) started $SESSION in $DIR (name=$NAME spawn=$SPAWN $CHROME_FLAG)"
