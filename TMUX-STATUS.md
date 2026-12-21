@@ -178,6 +178,8 @@ the `kill -HUP` recovery, and the `launchctl limit maxfiles` fix.
   Supabase credentials. Inferred and manual context do not.
 - Saved project names and URLs are snapshots from bind time. Re-run `bind` with
   the same reference to refresh them after a Workspace project rename.
+- The standing sessions were retired on 2026-12-21: every row in
+  `core-sessions.txt` is commented out. Uncomment one to bring it back.
 - `startup.sh` deliberately kills and recreates the named standing sessions.
   Run it only after a reboot or when intentionally resetting those sessions.
 - Saved state is keyed by tmux session name. Use `wt rename` or

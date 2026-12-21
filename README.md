@@ -23,7 +23,7 @@ interchangeable:
 | `tmux-project.sh` | `~/code/dvddgn` | Uniform three-row session status, inferred or manually-set context, durable Workspace project bindings, and automatic per-window purpose labels |
 | `services.sh` | `~/code/dvddgn` | `srv` — start/stop/restart rails, sidekiq and vite in any tmux session, stopping the same service elsewhere unless `--keep-others` |
 | `cs.sh` | `~/code/dvddgn` | `cs` — list/resume Claude sessions; `cs snapshot` writes the inspectable session, window, server and exception reports; `cs restore` rebuilds sessions after a reboot and reapplies session context |
-| `startup.sh` | `~/code/dvddgn` | `up` — brings up the day's tmux sessions |
+| `startup.sh` | `~/code/dvddgn` | `up` — creates the standing tmux sessions listed in `core-sessions.txt` (all retired 2026-12-21, so none by default) |
 | `recap` | `~/bin` | Sets the bullet-point recap shown under the Claude Code statusline's context bar, keyed to the current Claude session — see below |
 | `mdopen` | `~/bin` | Renders a markdown file to HTML and opens it in the browser; routes anything that is not `.md` to `codeopen` |
 | `codeopen` | `~/bin` | Renders a source file syntax-highlighted with line numbers and opens it in the browser |

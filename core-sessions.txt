@@ -1,3 +1,8 @@
+# RETIRED 2026-12-21: DD no longer works through these standing sessions, so every
+# row below is commented out and `up` / `cs iterm` create none of them. The scripts
+# still work: uncomment a row to bring that session back.
+# (rc-server and agent-chat-worker are separate, in use, and not listed here.)
+#
 # Core dev/env sessions - the ones NOT covered by wt.sh (worktrees discover
 # themselves from disk) or by a live Claude conversation (ops-*/prj-* are
 # recreated bare from ~/.claude/status/sessions.txt if they ever go missing).
@@ -21,8 +26,8 @@
 # demand anyway - services.sh's ensure_window() is session-agnostic - so nothing
 # is lost, it just isn't built up front. See ~/.claude/status/NOTE-fd-limit.md;
 # on 2026-09-07 a full rebuild reached 241 windows and wedged the server.
-aih  | advice-innovation-hub          | rails,sidekiq,vite
-m1   | advice-innovation-hub-m1       |
-ws   | workspace-app                  | health:./ai-builder/scripts/health-check.sh,localhost
-hre  | horizons-real-estate           | rails,css
-claw | ~/.openclaw/workspace          |
+# aih  | advice-innovation-hub          | rails,sidekiq,vite
+# m1   | advice-innovation-hub-m1       |
+# ws   | workspace-app                  | health:./ai-builder/scripts/health-check.sh,localhost
+# hre  | horizons-real-estate           | rails,css
+# claw | ~/.openclaw/workspace          |
